@@ -103,12 +103,30 @@ class behat_tool_hndcontentversions extends behat_base {
      * separator of that function to "&amp;". With more than one field the server then gets wrong names, and answers with
      * the page. A browser sends "&", so the step gets the same.
      *
+     * Moodle 5.0 has such a step for links only. There a link with the address of the button's form is put on the page,
+     * and Moodle's step downloads from that.
+     *
      * @Then the :button button of the H5P report should download a file that:
      *
      * @param string $button The text of the button.
      * @param TableNode $table What the file must hold, as in Moodle's own step.
      */
     public function button_should_download(string $button, TableNode $table): void {
+        if (!method_exists('behat_download', 'following_element_should_download_a_file_that')) {
+            $node = json_encode($this->find_button($button)->getXpath());
+            $this->execute_script(<<<JS
+                const button = document.evaluate($node, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE).singleNodeValue;
+                const address = new URL(button.form.action);
+                address.search = new URLSearchParams(new FormData(button.form, button));
+                const link = document.createElement('a');
+                link.href = address.href;
+                link.textContent = 'Address of the button';
+                button.form.after(link);
+                JS);
+            $this->execute('behat_download::following_should_download_a_file_that', ['Address of the button', $table]);
+            return;
+        }
+
         $separator = ini_set('arg_separator.output', '&');
         try {
             $this->execute('behat_download::following_element_should_download_a_file_that', [$button, 'button', $table]);
