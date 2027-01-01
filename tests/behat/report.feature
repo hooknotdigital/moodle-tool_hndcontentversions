@@ -98,6 +98,7 @@ Feature: See which H5P items use an old version
     Then I should see "1.0. Version 1.1 is installed." in the "Welcome" "table_row"
     And I should not see "Update the list"
 
+  @javascript
   Scenario: Download the list
     Given the following "tool_hndcontentversions > items" exist:
       | name       | type    | version | course | place    | opened |
