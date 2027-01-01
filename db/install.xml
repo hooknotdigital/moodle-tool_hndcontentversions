@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="admin/tool/hndcontentversions/db" VERSION="20261230" COMMENT="Tables of Hooknot Content Version Report"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="tool_hndcontentversions_scan" COMMENT="Checks of the site for H5P content">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="waiting, running, done or stopped"/>
+        <FIELD NAME="lastfileid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Every file record up to this id has been dealt with"/>
+        <FIELD NAME="maxfileid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The last file record that belongs to this check"/>
+        <FIELD NAME="workingfileid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The file record in hand. Still set after a crash, so that the next slice can go past it"/>
+        <FIELD NAME="items" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="elsewhere" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON: component to number of files that are only counted"/>
+        <FIELD NAME="hvpitems" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Items of the older H5P plugin. Null if it is not installed"/>
+        <FIELD NAME="fault" TYPE="int" LENGTH="1" NOTNULL="false" SEQUENCE="false" COMMENT="Whether Moodle skips upgrade scripts: 1 yes, 0 no, null not known"/>
+        <FIELD NAME="fingerprint" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="Changes when a content type or Moodle changes"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timeprogress" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the check last got further"/>
+        <FIELD NAME="timefinished" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="status" UNIQUE="false" FIELDS="status"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_hndcontentversions_file" COMMENT="H5P files found by the check">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="scanid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="pathnamehash" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="The place of the file. It stays the same when Moodle writes the file again"/>
+        <FIELD NAME="contenthash" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="The content at the time of the check"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="filearea" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="itemid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="filename" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="filesize" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="place" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="contentbank, activity or text"/>
+        <FIELD NAME="state" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="old, current, newmajor, blocked, missing, off, unreadable or toobig"/>
+        <FIELD NAME="linked" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether it is a linked copy of another file"/>
+        <FIELD NAME="sourcehash" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="For a linked copy: pathnamehash of its source"/>
+        <FIELD NAME="opened" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 never opened, 1 opened, 2 changed since it was opened"/>
+        <FIELD NAME="duplicates" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether Moodle holds more than one working copy"/>
+        <FIELD NAME="typeoff" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether any version of the content type is switched off"/>
+        <FIELD NAME="machinename" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="major" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="minor" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="targetminor" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="The newest usable minor version within the same major version"/>
+        <FIELD NAME="newermajor" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="newerminor" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="nestedold" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Older nested items. Null: not counted"/>
+        <FIELD NAME="hiddenparts" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Nested items that Moodle hides. Null: not counted"/>
+        <FIELD NAME="nestedtried" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether a check tried to count the nested items. Only old, opened items are tried"/>
+        <FIELD NAME="unfinished" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="People whose progress Moodle has saved, also if they only opened the item"/>
+        <FIELD NAME="attempts" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="aliases" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Linked copies of this file"/>
+        <FIELD NAME="timechecked" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="scanid" TYPE="foreign" FIELDS="scanid" REFTABLE="tool_hndcontentversions_scan" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="pathnamehash" UNIQUE="true" FIELDS="pathnamehash"/>
+        <INDEX NAME="state" UNIQUE="false" FIELDS="state"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

@@ -1,0 +1,285 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tool_hndcontentversions/report
+
+    All H5P items with their versions.
+
+    Context variables required for this template:
+    * action: address of the forms
+    * sesskey: the session key
+    * isfault: whether this Moodle skips upgrade scripts
+    * progress: intro (whether nothing was checked yet), lines, refreshurl, start (text of the button) and canstop
+    * isoutdated: whether content types changed since the check
+    * selectclass: the class that this Moodle gives to a list of choices
+    * list: what the check found, or null
+        * hasitems: whether there is any H5P content
+        * issavingsafe: whether Moodle converts an old item when somebody saves it
+        * totals: links with text and url
+        * types: rows with name, old, newest, items and url
+        * filter: clearurl, name, and the lists types, states and places (value, text, selected)
+        * count: how many items there are, in words
+        * hasrows: whether there are any
+        * isfirstview: whether nobody has chosen a filter yet
+        * noteshelp: HTML of a help button
+        * rows: items with url, type, version, hasnotes, and ready HTML for name, where and notes
+        * paging: HTML
+        * download: HTML
+        * elsewhere: places with name and count
+        * older: text and url, or null
+
+    Example context (json):
+    {
+        "action": "#",
+        "sesskey": "abc",
+        "isfault": true,
+        "progress": {
+            "intro": false,
+            "lines": ["Checked on 28 December 2026, 2:05 PM"],
+            "refreshurl": null,
+            "start": "Check again",
+            "canstop": false
+        },
+        "isoutdated": true,
+        "selectclass": "form-select",
+        "list": {
+            "hasitems": true,
+            "issavingsafe": false,
+            "totals": [
+                {
+                    "text": "1 old item",
+                    "url": "#"
+                }
+            ],
+            "types": [
+                {
+                    "name": "Interactive Video",
+                    "old": "1",
+                    "newest": "1.27",
+                    "items": "1",
+                    "url": "#"
+                }
+            ],
+            "filter": {
+                "clearurl": "#",
+                "name": "",
+                "types": [
+                    {
+                        "value": "all",
+                        "text": "All",
+                        "selected": true
+                    }
+                ],
+                "states": [
+                    {
+                        "value": "old",
+                        "text": "Old",
+                        "selected": true
+                    }
+                ],
+                "places": [
+                    {
+                        "value": "all",
+                        "text": "All",
+                        "selected": true
+                    }
+                ]
+            },
+            "count": "1 item",
+            "hasrows": true,
+            "isfirstview": true,
+            "noteshelp": "",
+            "rows": [
+                {
+                    "name": "Fire exits",
+                    "where": "Safety basics, H5P activity",
+                    "url": "#",
+                    "type": "Interactive Video",
+                    "version": "1.22. Version 1.27 is installed.",
+                    "hasnotes": true,
+                    "notes": ["Moodle has saved progress of 3 people. Some may only have opened the item."]
+                }
+            ],
+            "paging": "",
+            "download": "",
+            "elsewhere": [
+                {
+                    "name": "Assignment",
+                    "count": "23"
+                }
+            ],
+            "older": {
+                "text": "Older H5P plugin: 48 items.",
+                "url": "#"
+            }
+        }
+    }
+}}
+<div class="tool-hndcontentversions">
+    {{#isfault}}
+        <div class="alert alert-warning">
+            <p class="mb-1"><strong>{{#str}}fault, tool_hndcontentversions{{/str}}</strong></p>
+            <p class="mb-1">{{#str}}fault_what, tool_hndcontentversions{{/str}}</p>
+            <p class="mb-0">{{#str}}fault_fix, tool_hndcontentversions{{/str}}</p>
+        </div>
+    {{/isfault}}
+
+    {{#isoutdated}}
+        <form method="post" action="{{action}}" class="alert alert-info">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <p class="mb-2">{{#str}}outdated, tool_hndcontentversions{{/str}}</p>
+            <button type="submit" name="action" value="refresh" class="btn btn-secondary">{{!
+                }}{{#str}}outdatedrefresh, tool_hndcontentversions{{/str}}</button>
+        </form>
+    {{/isoutdated}}
+
+    {{#progress}}
+        <form method="post" action="{{action}}" class="mb-3">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            {{#intro}}<p>{{#str}}intro, tool_hndcontentversions{{/str}}</p>{{/intro}}
+            {{#lines}}<p class="mb-2">{{.}}</p>{{/lines}}
+            <div class="tool-hndcontentversions-buttons">
+                {{#start}}
+                    <button type="submit" name="action" value="start" class="btn btn-primary">{{start}}</button>
+                {{/start}}
+                {{#refreshurl}}
+                    <a href="{{refreshurl}}" class="btn btn-primary">{{#str}}refreshpage, tool_hndcontentversions{{/str}}</a>
+                {{/refreshurl}}
+                {{#canstop}}
+                    <button type="submit" name="action" value="stop" class="btn btn-secondary">{{!
+                        }}{{#str}}checkstop, tool_hndcontentversions{{/str}}</button>
+                {{/canstop}}
+            </div>
+        </form>
+    {{/progress}}
+
+    {{#list}}
+        {{^hasitems}}<p>{{#str}}noitems, tool_hndcontentversions{{/str}}</p>{{/hasitems}}
+        {{#hasitems}}
+            <p class="mb-2">{{#str}}about_old, tool_hndcontentversions{{/str}}</p>
+            <p>{{#str}}about_report, tool_hndcontentversions{{/str}}{{!
+                }}{{#issavingsafe}} {{#str}}about_saving, tool_hndcontentversions{{/str}}{{/issavingsafe}}</p>
+            <ul class="list-unstyled tool-hndcontentversions-totals">
+                {{#totals}}<li><a href="{{url}}">{{text}}</a></li>{{/totals}}
+            </ul>
+
+            <h3>{{#str}}contenttypes, tool_hndcontentversions{{/str}}</h3>
+            <table class="table tool-hndcontentversions-table" id="tool_hndcontentversions-types">
+                <caption class="accesshide">{{#str}}contenttypes, tool_hndcontentversions{{/str}}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}coltype, tool_hndcontentversions{{/str}}</th>
+                        <th scope="col">{{#str}}colold, tool_hndcontentversions{{/str}}</th>
+                        <th scope="col">{{#str}}colnewest, tool_hndcontentversions{{/str}}</th>
+                        <th scope="col">{{#str}}colitems, tool_hndcontentversions{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#types}}
+                        <tr>
+                            <th scope="row"><a href="{{url}}">{{name}}</a></th>
+                            <td data-label="{{#cleanstr}}colold, tool_hndcontentversions{{/cleanstr}}">{{old}}</td>
+                            <td data-label="{{#cleanstr}}colnewest, tool_hndcontentversions{{/cleanstr}}">{{newest}}</td>
+                            <td data-label="{{#cleanstr}}colitems, tool_hndcontentversions{{/cleanstr}}">{{items}}</td>
+                        </tr>
+                    {{/types}}
+                </tbody>
+            </table>
+
+            <h3>{{#str}}colitems, tool_hndcontentversions{{/str}}</h3>
+            {{#filter}}
+                <form method="get" action="{{action}}" class="tool-hndcontentversions-filter mb-3">
+                    <div>
+                        <label for="tool_hndcontentversions-type">{{#str}}coltype, tool_hndcontentversions{{/str}}</label>
+                        <select id="tool_hndcontentversions-type" name="type" class="{{selectclass}}">
+                            {{#types}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/types}}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tool_hndcontentversions-state">{{#str}}filterstate, tool_hndcontentversions{{/str}}</label>
+                        <select id="tool_hndcontentversions-state" name="state" class="{{selectclass}}">
+                            {{#states}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/states}}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tool_hndcontentversions-place">{{#str}}filterplace, tool_hndcontentversions{{/str}}</label>
+                        <select id="tool_hndcontentversions-place" name="place" class="{{selectclass}}">
+                            {{#places}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/places}}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tool_hndcontentversions-name">{{#str}}filtername, tool_hndcontentversions{{/str}}</label>
+                        <input id="tool_hndcontentversions-name" type="text" name="name" value="{{name}}" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-secondary">{{#str}}filter, tool_hndcontentversions{{/str}}</button>
+                </form>
+            {{/filter}}
+
+            {{^hasrows}}
+                {{#isfirstview}}
+                    <p>{{#str}}noolditems, tool_hndcontentversions{{/str}}
+                        <a href="{{filter.clearurl}}">{{#str}}showall, tool_hndcontentversions{{/str}}</a></p>
+                {{/isfirstview}}
+                {{^isfirstview}}
+                    <p>{{#str}}nomatch, tool_hndcontentversions{{/str}}
+                        <a href="{{filter.clearurl}}">{{#str}}clearfilters, tool_hndcontentversions{{/str}}</a></p>
+                {{/isfirstview}}
+            {{/hasrows}}
+            {{#hasrows}}
+                <p>{{count}}</p>
+                <p class="tool-hndcontentversions-noteshelp">{{#str}}colnotes, tool_hndcontentversions{{/str}} {{{noteshelp}}}</p>
+                <table class="table tool-hndcontentversions-table" id="tool_hndcontentversions-items">
+                    <caption class="accesshide">{{#str}}colitems, tool_hndcontentversions{{/str}}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}colitem, tool_hndcontentversions{{/str}}</th>
+                            <th scope="col">{{#str}}colwhere, tool_hndcontentversions{{/str}}</th>
+                            <th scope="col">{{#str}}coltype, tool_hndcontentversions{{/str}}</th>
+                            <th scope="col">{{#str}}colversion, tool_hndcontentversions{{/str}}</th>
+                            <th scope="col">{{#str}}colnotes, tool_hndcontentversions{{/str}} {{{noteshelp}}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#rows}}
+                            <tr>
+                                <th scope="row">{{#url}}<a href="{{url}}">{{{name}}}</a>{{/url}}{{^url}}{{{name}}}{{/url}}</th>
+                                <td data-label="{{#cleanstr}}colwhere, tool_hndcontentversions{{/cleanstr}}">{{{where}}}</td>
+                                <td data-label="{{#cleanstr}}coltype, tool_hndcontentversions{{/cleanstr}}">{{type}}</td>
+                                <td data-label="{{#cleanstr}}colversion, tool_hndcontentversions{{/cleanstr}}">{{version}}</td>
+                                <td data-label="{{#cleanstr}}colnotes, tool_hndcontentversions{{/cleanstr}}">{{!
+                                    }}{{#hasnotes}}<ul>{{#notes}}<li>{{{.}}}</li>{{/notes}}</ul>{{/hasnotes}}</td>
+                            </tr>
+                        {{/rows}}
+                    </tbody>
+                </table>
+                {{{paging}}}
+                {{{download}}}
+            {{/hasrows}}
+        {{/hasitems}}
+
+        {{#elsewhere.0}}
+            <h3>{{#str}}elsewhere, tool_hndcontentversions{{/str}}</h3>
+            <p>{{#str}}elsewhere_desc, tool_hndcontentversions{{/str}}</p>
+            <ul>
+                {{#elsewhere}}<li>{{name}}: {{count}}</li>{{/elsewhere}}
+            </ul>
+        {{/elsewhere.0}}
+        {{#older}}
+            <p>{{text}} {{#url}}<a href="{{url}}">{{#str}}olderpluginlink, tool_hndcontentversions{{/str}}</a>{{/url}}</p>
+        {{/older}}
+    {{/list}}
+</div>
